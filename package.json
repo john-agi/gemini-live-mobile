@@ -8,7 +8,10 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "type-check": "tsc --noEmit",
+    "doctor": "npx expo-doctor@latest",
+    "verify": "npm run lint && npm run type-check && npm run doctor"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
