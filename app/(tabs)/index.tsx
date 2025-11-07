@@ -1,5 +1,7 @@
+import { GoogleGenAI } from '@google/genai';
 import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Platform, StyleSheet } from 'react-native';
 
 import { HelloWave } from '@/components/hello-wave';
 import ParallaxScrollView from '@/components/parallax-scroll-view';
@@ -7,7 +9,36 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Link } from 'expo-router';
 
+const GEMINI_API_KEY = process.env.EXPO_PUBLIC_GEMINI_API_KEY;
+
 export default function HomeScreen() {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [aiResponse, setAiResponse] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchAIResponse() {
+      try {
+        if (!GEMINI_API_KEY) {
+          throw new Error('Gemini API key not found');
+        }
+
+        const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+        const response = await ai.models.generateContent({
+          model: 'gemini-2.5-flash',
+          contents: 'Why is the sky blue?',
+        });
+
+        setAiResponse(response.text ?? '');
+        setLoading(false);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to fetch AI response');
+        setLoading(false);
+      }
+    }
+
+    fetchAIResponse();
+  }, []);
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
@@ -21,6 +52,29 @@ export default function HomeScreen() {
         <ThemedText type="title">Welcome!</ThemedText>
         <HelloWave />
       </ThemedView>
+
+      <ThemedView style={styles.aiContainer}>
+        <ThemedText type="subtitle">Gemini AI Test</ThemedText>
+        {loading && (
+          <ThemedView style={styles.loadingContainer}>
+            <ActivityIndicator size="large" />
+            <ThemedText>Loading AI response...</ThemedText>
+          </ThemedView>
+        )}
+        {error && (
+          <ThemedView style={styles.errorContainer}>
+            <ThemedText type="defaultSemiBold" style={{ color: 'red' }}>
+              Error: {error}
+            </ThemedText>
+          </ThemedView>
+        )}
+        {aiResponse && (
+          <ThemedView style={styles.responseContainer}>
+            <ThemedText>{aiResponse}</ThemedText>
+          </ThemedView>
+        )}
+      </ThemedView>
+
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">Step 1: Try it</ThemedText>
         <ThemedText>
@@ -94,5 +148,24 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     position: 'absolute',
+  },
+  aiContainer: {
+    gap: 8,
+    marginBottom: 16,
+    padding: 16,
+    borderRadius: 8,
+    backgroundColor: 'rgba(0, 0, 0, 0.05)',
+  },
+  loadingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 8,
+  },
+  errorContainer: {
+    padding: 8,
+  },
+  responseContainer: {
+    padding: 8,
   },
 });
