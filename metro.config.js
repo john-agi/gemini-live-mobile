@@ -4,9 +4,6 @@ const path = require('path');
 /** @type {import('expo/metro-config').MetroConfig} */
 const config = getDefaultConfig(__dirname);
 
-// Save the original resolver
-const defaultResolver = config.resolver.resolveRequest;
-
 // Alias @google/genai to use the web build for React Native compatibility
 // This ensures React Native uses the web build instead of Node.js build
 config.resolver.resolveRequest = (context, moduleName, platform) => {
@@ -22,12 +19,7 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     };
   }
 
-  // Call the default resolver
-  if (defaultResolver) {
-    return defaultResolver(context, moduleName, platform);
-  }
-
-  // Fallback to default resolution
+  // Ensure you call the default resolver
   return context.resolveRequest(context, moduleName, platform);
 };
 
