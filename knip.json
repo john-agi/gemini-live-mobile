@@ -1,0 +1,6 @@
+{
+  "ignoreDependencies": [
+    "metro-minify-terser",
+    "@expo/metro-config"
+  ]
+}

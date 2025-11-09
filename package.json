@@ -11,7 +11,8 @@
     "lint": "expo lint",
     "type-check": "tsc --noEmit",
     "doctor": "npx expo-doctor@latest",
-    "verify": "npm run lint && npm run type-check && npm run doctor"
+    "verify": "npm run lint && npm run type-check && npm run knip && npm run doctor",
+    "knip": "knip --no-config-hints"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
@@ -19,7 +20,6 @@
     "@react-navigation/bottom-tabs": "^7.4.0",
     "@react-navigation/elements": "^2.6.3",
     "@react-navigation/native": "^7.1.8",
-    "@react-three/drei": "^10.7.6",
     "@speechmatics/expo-two-way-audio": "^0.1.2",
     "expo": "54.0.23",
     "expo-asset": "~12.0.9",
@@ -27,16 +27,14 @@
     "expo-constants": "~18.0.10",
     "expo-dev-client": "~6.0.17",
     "expo-font": "~14.0.9",
-    "expo-gl": "^16.0.7",
     "expo-haptics": "~15.0.7",
-    "expo-image": "~3.0.10",
     "expo-linking": "~8.0.8",
     "expo-router": "~6.0.14",
     "expo-splash-screen": "~31.0.10",
     "expo-status-bar": "~3.0.8",
     "expo-symbols": "~1.0.7",
     "expo-system-ui": "~6.0.8",
-    "expo-web-browser": "~15.0.9",
+    "expo-updates": "~29.0.12",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-native": "0.81.5",
@@ -48,9 +46,11 @@
     "react-native-worklets": "0.5.1"
   },
   "devDependencies": {
+    "@types/node": "^24.10.0",
     "@types/react": "~19.1.0",
     "eslint": "^9.25.0",
     "eslint-config-expo": "~10.0.0",
+    "knip": "^5.68.0",
     "typescript": "~5.9.2"
   },
   "overrides": {
