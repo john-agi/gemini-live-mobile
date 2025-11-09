@@ -10,14 +10,13 @@ import Animated, {
   interpolate,
   interpolateColor,
 } from 'react-native-reanimated';
-import { AudioAnalyser } from './AudioAnalyser';
 
 interface AudioOrbVisual3DProps {
-  inputAnalyser: AudioAnalyser | null;
-  outputAnalyser: AudioAnalyser | null;
+  inputLevel: number;
+  outputLevel: number;
 }
 
-export function AudioOrbVisual3D({ inputAnalyser, outputAnalyser }: AudioOrbVisual3DProps) {
+export function AudioOrbVisual3D({ inputLevel, outputLevel }: AudioOrbVisual3DProps) {
   const scale = useSharedValue(1);
   const rotation = useSharedValue(0);
   const glow = useSharedValue(0.5);
@@ -45,39 +44,25 @@ export function AudioOrbVisual3D({ inputAnalyser, outputAnalyser }: AudioOrbVisu
   }, [rotation, glow]);
 
   useEffect(() => {
-    // Animation loop to react to audio
-    const interval = setInterval(() => {
-      if (!inputAnalyser && !outputAnalyser) return;
+    // React to audio level changes
+    // Total amplitude for scaling (inputLevel and outputLevel are already 0-1 range)
+    const totalAmplitude = Math.max(inputLevel, outputLevel);
 
-      // Get audio data
-      const inputData = inputAnalyser?.data || new Uint8Array(16);
-      const outputData = outputAnalyser?.data || new Uint8Array(16);
+    // Scale based on audio (1.0 to 1.5)
+    const targetScale = 1.0 + totalAmplitude * 0.5;
 
-      // Calculate average amplitudes
-      const inputAvg = inputData.reduce((sum, val) => sum + val, 0) / inputData.length / 255;
-      const outputAvg = outputData.reduce((sum, val) => sum + val, 0) / outputData.length / 255;
+    // Animate scale with spring physics
+    scale.value = withSpring(targetScale, {
+      damping: 8,
+      stiffness: 40,
+    });
 
-      // Total amplitude for scaling
-      const totalAmplitude = Math.max(inputAvg, outputAvg);
-
-      // Scale based on audio (1.0 to 1.5)
-      const targetScale = 1.0 + totalAmplitude * 0.5;
-
-      // Animate scale with spring physics
-      scale.value = withSpring(targetScale, {
-        damping: 8,
-        stiffness: 40,
-      });
-
-      // Animate glow intensity
-      const targetGlow = 0.5 + totalAmplitude * 0.5;
-      glow.value = withTiming(targetGlow, {
-        duration: 100,
-      });
-    }, 50); // Update every 50ms
-
-    return () => clearInterval(interval);
-  }, [inputAnalyser, outputAnalyser, scale, glow]);
+    // Animate glow intensity
+    const targetGlow = 0.5 + totalAmplitude * 0.5;
+    glow.value = withTiming(targetGlow, {
+      duration: 100,
+    });
+  }, [inputLevel, outputLevel, scale, glow]);
 
   // Animated styles for outer ring
   const outerRingStyle = useAnimatedStyle(() => ({

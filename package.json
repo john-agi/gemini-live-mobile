@@ -11,8 +11,8 @@
     "lint": "expo lint",
     "type-check": "tsc --noEmit",
     "doctor": "npx expo-doctor@latest",
-    "verify": "npm run lint && npm run type-check && npm run knip && npm run doctor",
-    "knip": "knip --no-config-hints"
+    "verify": "npm run lint && npm run type-check && npm run knip:check && npm run doctor",
+    "knip:check": "knip --no-config-hints"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",

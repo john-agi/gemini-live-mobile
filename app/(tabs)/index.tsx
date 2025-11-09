@@ -1,3 +1,4 @@
+import { AudioOrbVisual3D } from "@/components/audio-orb-visual-3d";
 import { GoogleGenAI, LiveServerMessage } from "@google/genai";
 import {
   initialize,
@@ -11,8 +12,6 @@ import {
 } from "expo-audio";
 import React, { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { AudioAnalyser } from "@/components/AudioAnalyser";
-import { AudioOrbVisual3D } from "@/components/AudioOrbVisual3D";
 
 // Ephemeral tokens will be fetched from the API route instead of using a direct API key
 
@@ -241,8 +240,6 @@ export default function HomeScreen() {
   const [outputLevel, setOutputLevel] = useState(0);
 
   const sessionRef = useRef<any>(null);
-  const inputAnalyserRef = useRef<AudioAnalyser>(new AudioAnalyser(32));
-  const outputAnalyserRef = useRef<AudioAnalyser>(new AudioAnalyser(32));
 
   // Set up microphone data listener
   useExpoTwoWayAudioEventListener("onMicrophoneData", (event) => {
@@ -256,7 +253,7 @@ export default function HomeScreen() {
         sessionRef.current.sendRealtimeInput({
           audio: {
             data: base64Audio,
-            mimeType: 'audio/pcm;rate=16000',
+            mimeType: "audio/pcm;rate=16000",
           },
         });
 
@@ -274,9 +271,8 @@ export default function HomeScreen() {
           sum += (samples[i] / 32768) ** 2;
         }
         const rms = Math.sqrt(sum / samples.length);
-        inputAnalyserRef.current.updateWithAmplitude(rms);
 
-        // Update input level for meter display
+        // Update input level for meter display and visualization
         setInputLevel(rms);
       } catch (err) {
         console.error("Error sending audio to Gemini:", err);
@@ -342,24 +338,26 @@ export default function HomeScreen() {
 
   async function fetchEphemeralToken(): Promise<string | null> {
     try {
-      const response = await fetch('/api/auth/token', {
-        method: 'POST',
+      const response = await fetch("/api/auth/token", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
       });
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to fetch token');
+        throw new Error(errorData.error || "Failed to fetch token");
       }
 
       const data = await response.json();
-      console.log('Ephemeral token fetched:', data.token);
+      console.log("Ephemeral token fetched:", data.token);
       return data.token;
     } catch (err) {
-      console.error('Error fetching ephemeral token:', err);
-      setError(err instanceof Error ? err.message : 'Failed to fetch auth token');
+      console.error("Error fetching ephemeral token:", err);
+      setError(
+        err instanceof Error ? err.message : "Failed to fetch auth token"
+      );
       return null;
     }
   }
@@ -375,7 +373,7 @@ export default function HomeScreen() {
 
       const client = new GoogleGenAI({
         apiKey: token,
-        apiVersion: 'v1alpha',  // Use v1alpha for better React Native WebSocket compatibility
+        apiVersion: "v1alpha", // Use v1alpha for better React Native WebSocket compatibility
       });
 
       const session = await client.live.connect({
@@ -513,14 +511,12 @@ export default function HomeScreen() {
         sum += (samples[i] / 32768) ** 2;
       }
       const rms = Math.sqrt(sum / samples.length);
-      outputAnalyserRef.current.updateWithAmplitude(rms);
 
-      // Update output level for meter display
+      // Update output level for meter display and visualization
       setOutputLevel(rms);
 
       // Fade out the visualization after a delay
       setTimeout(() => {
-        outputAnalyserRef.current.updateWithAmplitude(0);
         setOutputLevel(0);
       }, 500);
     } catch (err) {
@@ -587,10 +583,6 @@ export default function HomeScreen() {
 
       setConnectionStatus("disconnected");
 
-      // Reset visualizers
-      inputAnalyserRef.current.updateWithAmplitude(0);
-      outputAnalyserRef.current.updateWithAmplitude(0);
-
       // Reset levels
       setInputLevel(0);
       setOutputLevel(0);
@@ -613,10 +605,7 @@ export default function HomeScreen() {
       </View>
 
       {/* 3D Orb visualization */}
-      <AudioOrbVisual3D
-        inputAnalyser={inputAnalyserRef.current}
-        outputAnalyser={outputAnalyserRef.current}
-      />
+      <AudioOrbVisual3D inputLevel={inputLevel} outputLevel={outputLevel} />
 
       {/* Session state and audio meters */}
       <View style={styles.middlePanel}>
