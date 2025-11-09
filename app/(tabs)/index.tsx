@@ -253,7 +253,7 @@ export default function HomeScreen() {
         sessionRef.current.sendRealtimeInput({
           audio: {
             data: base64Audio,
-            mimeType: "audio/pcm;rate=16000",
+            mimeType: "audio/pcm;rate=24000",
           },
         });
 
